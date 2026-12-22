@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>VCap | Real-time volleyball stats coming soon</title>
+  <meta name="description" content="Explore a sample volleyball rally with VCap’s live team stats, hitting heatmap and serve-receive heatmap. Coach and club subscriptions open soon.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23bbf3dc'/%3E%3Cpath d='M9 9h7l2 16L28 9h7L20 32h-7Z' fill='%23123e3c'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --ink: #17292f;
+      --muted: #4e6664;
+      --green: #123e3c;
+      --teal: #18735e;
+      --mint: #bbf3dc;
+      --lime: #d4f3a3;
+      --cream: #f6f7f2;
+      font: 100%/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+      -webkit-text-size-adjust: 100%;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, p, figure { margin: 0; }
+    body {
+      width: min(89%, 79rem);
+      min-height: 100vh;
+      min-height: 100svh;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    header, footer, .brand, .contact, .eyebrow, .play, .scoreboard, .score, .sample-label {
+      display: flex;
+      align-items: center;
+    }
+    header, footer, .scoreboard { justify-content: space-between; }
+    header { padding-block: clamp(1.35rem, 3.4vh, 2.5rem); }
+    .brand {
+      gap: .57rem;
+      color: #123338;
+      font-size: 1.72rem;
+      font-weight: 820;
+      line-height: 1;
+      letter-spacing: -.065em;
+    }
+    .brand svg { width: 2.52rem; height: 2.52rem; }
+    .brand b { color: #73ae89; }
+    .contact {
+      gap: .57rem;
+      min-height: 2.75rem;
+      font-size: .94rem;
+      font-weight: 600;
+      letter-spacing: -.012em;
+      text-underline-offset: .25em;
+      text-decoration: none;
+      color: var(--green);
+    }
+    .contact:hover { text-decoration: underline; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #248469; outline-offset: 5px; }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+      align-items: center;
+      gap: 5%;
+      padding-block: clamp(1.5rem, 4.2vh, 5rem) clamp(2rem, 5.8vh, 6rem);
+    }
+    .eyebrow, .sample-label, .stat-name {
+      font-weight: 730;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+    .eyebrow { gap: .65rem; color: var(--teal); font-size: .8125rem; letter-spacing: .145em; }
+    h1 {
+      margin: 1.35rem 0 1.55rem;
+      font-weight: 750;
+      font-size: clamp(2.8rem, 5.77vw, 5.15rem);
+      line-height: 1.025;
+      letter-spacing: -.075em;
+    }
+    h1 em {
+      display: block;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.09em;
+      color: #19735a;
+      font-weight: 500;
+      line-height: 1.005;
+      letter-spacing: -.07em;
+    }
+    .intro p {
+      max-width: 43ch;
+      color: var(--muted);
+      font-size: clamp(1.0625rem, 1.35vw, 1.22rem);
+      line-height: 1.6;
+      text-wrap: pretty;
+    }
+    .play {
+      gap: .73rem;
+      border: none;
+      border-radius: .75rem;
+      margin-top: 1.9rem;
+      padding: .92rem 1.42rem;
+      min-height: 3.35rem;
+      color: #fff;
+      background: var(--green);
+      font: inherit;
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: -.015em;
+      cursor: pointer;
+      transition: background .18s, transform .18s;
+    }
+    .play:hover { background: #1c554e; transform: translateY(-2px); }
+    .play:active { transform: translateY(0); }
+    .play svg { width: 1.15rem; height: 1.15rem; color: var(--mint); }
+    [hidden] { display: none !important; }
+    .sample {
+      color: white;
+      position: relative;
+      isolation: isolate;
+      background: radial-gradient(ellipse at 12% 0%, #1b6255, transparent 72%),
+                  linear-gradient(137deg, #123e3c 50%, #0c2d30);
+      border-radius: clamp(1.5rem, 2.5vw, 2.25rem);
+      padding: 4.8%;
+      box-shadow: 0 28px 50px -30px #083c355c, inset 0 0 0 1px #082e2c18;
+      overflow: hidden;
+    }
+    .sample::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle, #bdffdd22 1px, transparent 1.2px) center/15px 15px;
+      mask-image: linear-gradient(black 0%, #000c 85%, #0003 100%);
+    }
+    .scoreboard { padding-inline: .2rem; gap: .5rem; }
+    .sample-label { gap: .56rem; color: var(--lime); font-size: .77rem; letter-spacing: .12em; }
+    .sample-label svg { width: 1.2rem; height: 1.2rem; }
+    .score { gap: .87rem; color: #cae2d9; font-size: .9rem; white-space: nowrap; }
+    .score strong {
+      display: flex; align-items: center; gap: .41em;
+      font-size: 1.43rem;
+      font-variant-numeric: tabular-nums;
+      color: #fff; letter-spacing: -.04em; line-height: 1;
+    }
+    .score i { height: 2px; width: .56em; background: #85ac9e; }
+    .views {
+      margin-top: 4%;
+      display: grid;
+      grid-template-columns: .84fr 1.38fr .96fr;
+      gap: .15rem;
+      padding: .24rem;
+      background: #082c2d9c;
+      border-radius: .9rem;
+      border: 1px solid #b1eed12b;
+    }
+    .views button {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-radius: .66rem;
+      min-height: 2.75rem;
+      padding: .5rem .25rem;
+      font: inherit;
+      font-size: clamp(.875rem, 1.1vw, 1rem);
+      font-weight: 630;
+      color: #daeee7;
+      cursor: pointer;
+    }
+    .views button:hover { background: #ffffff17; }
+    .views button[aria-pressed="true"] { color: #123e3c; background: var(--mint); }
+    .views button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+    .court { display: block; width: 100%; margin: 2.5% 0 3%; overflow: visible; }
+    .route { stroke: var(--lime); fill: none; stroke-width: 2.65; stroke-linecap: round; }
+    .heat { opacity: .67; }
+    .detail, .target { opacity: 0; }
+    .sample[data-view="receive"] .receive-map .heat,
+    .sample[data-view="hit"] .hit-map .heat,
+    .sample[data-view="receive"] .receive-map .detail,
+    .sample[data-view="hit"] .hit-map .detail,
+    .sample[data-view="receive"] .receive-map .target,
+    .sample[data-view="hit"] .hit-map .target { opacity: 1; }
+    .sample[data-view="receive"] .hit-map,
+    .sample[data-view="hit"] .receive-map,
+    .sample[data-view="receive"] .receivers,
+    .sample[data-view="hit"] .opponents,
+    .sample:not([data-view="rally"]) .route,
+    .sample:not([data-view="rally"]) #landing { opacity: 0; }
+    .sample[data-view="receive"] .opponents,
+    .sample[data-view="hit"] .receivers { opacity: .54; }
+    .sample[data-view="rally"][data-live] .heat { opacity: .23; }
+    .caption {
+      background: #092f2ecc;
+      border-radius: 1rem;
+      border: 1px solid #b1eed130;
+      min-height: 6.25rem;
+      display: grid;
+      align-items: center;
+      padding-block: .85rem;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stat { text-align: center; }
+    .stat + .stat { border-left: 1px solid #ffffff29; }
+    .stat-name { display: block; font-size: .75rem; letter-spacing: .1em; color: #bad7ce; margin-bottom: .3rem; }
+    .stat b { font-size: clamp(1rem, 1.47vw, 1.26rem); letter-spacing: -.025em; line-height: 1.2; }
+    .stat.current .stat-name, .stat.current b { color: var(--lime); }
+    .stat.pending b { color: #8fb4a9; }
+    .analysis { padding-inline: 4%; text-align: center; }
+    .insight { color: #f5fffa; font-size: clamp(1rem, 1.22vw, 1.1rem); line-height: 1.35; text-wrap: balance; }
+    .insight strong { color: var(--lime); }
+    .key, .scale, .ring { display: flex; align-items: center; justify-content: center; }
+    .key { margin-top: .58rem; gap: 7%; font-size: .875rem; line-height: 1.3; color: #cce6dc; }
+    .scale, .ring { gap: .5rem; white-space: nowrap; }
+    .ring::before {
+      content: "";
+      height: .9rem; width: .9rem;
+      border-radius: 50%;
+      border: 2px solid #fff;
+    }
+    .scale i {
+      width: clamp(3.8rem, 7vw, 6.5rem); height: .5rem;
+      border-radius: 2rem;
+      background: linear-gradient(90deg,#22c1b2,#83ea9a,#f8ed77,#ffa04b,#ff5846);
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    footer { gap: 1.3rem; padding: 1.1rem 0 clamp(1.5rem, 3.35vh, 2.5rem); color: #617975; font-size: .875rem; }
+    footer::before { content: ""; height: 1px; background: #d2dfd8; flex: 1; order: 1; }
+    footer svg { order: 2; color: #648b7f; }
+    @media (max-width: 68rem) {
+      body { width: 91%; }
+      main { gap: 3%; }
+      .caption { min-height: 6.6rem; }
+    }
+    @media (max-width: 52rem) {
+      body { width: min(89%, 37rem); }
+      main { grid-template-columns: 1fr; gap: 2.4rem; align-content: center; padding-block: 2.6rem 3.4rem; }
+      h1 { font-size: clamp(2.6rem, 11.55vw, 4.95rem); margin: 1rem 0 1.15rem; }
+      .intro p { max-width: 47ch; }
+      .play { margin-top: 1.5rem; }
+    }
+    @media (max-width: 32rem) {
+      header { padding-block: 1.15rem; }
+      .brand { gap: .42rem; font-size: 1.45rem; }
+      .brand svg { width: 2.12rem; height: 2.12rem; }
+      .contact { font-size: .875rem; gap: .38rem; }
+      .contact svg { width: 1.05rem; }
+      main { gap: 1.65rem; padding-block: 1.15rem 1.9rem; }
+      .intro p { font-size: 1rem; line-height: 1.55; }
+      .eyebrow { font-size: .75rem; }
+      .play { min-height: 3rem; font-size: .95rem; margin-top: 1.25rem; padding: .85rem 1.18rem; }
+      .score { gap: .55rem; font-size: .82rem; }
+      .score strong { font-size: 1.15rem; }
+      .sample-label { font-size: .75rem; letter-spacing: .075em; gap: .35rem; }
+      .caption { padding: .65rem 0; border-radius: .82rem; min-height: 6.2rem; }
+      .key { font-size: .8rem; gap: 5%; }
+      .scale, .ring { gap: .32rem; }
+      .analysis { padding-inline: .35rem; }
+      .views { grid-template-columns: .78fr 1.48fr .85fr; padding: .18rem; }
+      .views button { letter-spacing: -.02em; }
+      .stat-name { font-size: .75rem; letter-spacing: .045em; }
+      footer { gap: .9rem; padding-block: .45rem 1.15rem; }
+    }
+    @media (max-width: 22rem) {
+      .contact svg, .sample-label svg { display: none; }
+      h1 { font-size: 11.25vw; }
+      .sample-label { letter-spacing: .035em; }
+      .scale i { width: 2.6rem; }
+      .stat-name { font-size: .75rem; letter-spacing: 0; }
+      .views button { padding-inline: .1rem; }
+      .caption { min-height: 6.4rem; }
+    }
+    @media (min-width: 52.01rem) and (max-height: 800px) {
+      header, footer { padding-block: 1rem; }
+      main { padding-block: 1.2rem 1.8rem; }
+      .sample { padding: 4.2%; }
+      .court { max-height: 41vh; min-height: 14rem; }
+      .views { margin-top: .9rem; }
+      .caption { min-height: 5.6rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .play { transition: none; }
+      .play:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" aria-label="VCap">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#bbf3dc"/>
+        <path d="M9 9h7l2 16L28 9h7L20 32h-7Z" fill="#123e3c"/>
+      </svg>
+      <span>VCap<b>.</b></span>
+    </div>
+    <a class="contact" href="mailto:admin@vcap.live">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4.5" width="20" height="15" rx="3"/>
+        <path d="m3.5 6.5 7.2 5.2a2.2 2.2 0 0 0 2.6 0l7.2-5.2"/>
+      </svg>
+      admin@vcap.live
+    </a>
+  </header>
+  <main>
+    <div class="intro">
+      <div class="eyebrow">
+        <svg width="29" height="15" viewBox="0 0 29 15" aria-hidden="true" fill="currentColor">
+          <path d="M0 15 8 0h5L5 15z"/><path d="M8 15 16 0h5l-8 15z" opacity=".65"/><path d="M16 15 24 0h5l-8 15z" opacity=".34"/>
+        </svg>
+        Coming soon
+      </div>
+      <h1>Volleyball stats <em>in real time.</em></h1>
+      <p>The VCap app turns match video into live team stats and heatmaps for hitting and serve receive. Subscriptions for coaches and clubs open soon.</p>
+      <button type="button" class="play" aria-controls="rally" hidden>
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path id="symbol" d="M5 3.8a1 1 0 0 1 1.5-.87l10.2 6.2a1 1 0 0 1 0 1.74L6.5 17.07A1 1 0 0 1 5 16.2Z"/></svg>
+        <span>Play sample rally</span>
+      </button>
+    </div>
+    <figure class="sample" id="rally" data-view="rally" aria-label="Sample team statistics">
+      <div class="scoreboard">
+        <span class="sample-label">
+          <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.5" y="5" width="19" height="12" rx="1.25"/><path d="M11 3.5v15M7.5 5v12m7-12v12"/>
+          </svg>
+          Sample match
+        </span>
+        <span class="score">Set 2 <strong><span id="points">21</span><i aria-hidden="true"></i>18</strong></span>
+      </div>
+      <div class="views" role="group" aria-label="Team stats and heatmaps" hidden>
+        <button type="button" data-mode="rally" aria-pressed="true">Rally</button>
+        <button type="button" data-mode="receive" aria-pressed="false">Serve receive</button>
+        <button type="button" data-mode="hit" aria-pressed="false">Hitting</button>
+      </div>
+      <svg class="court" viewBox="0 0 560 345" role="img" aria-label="The team on the left receives the serve in middle back and sets outside for a cross-court kill.">
+        <defs>
+          <linearGradient id="floor" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#317d6f"/><stop offset="1" stop-color="#1c574e"/>
+          </linearGradient>
+          <g id="visitor"><circle r="11" fill="#1c514d" stroke="#98c9ba" stroke-width="2.1"/></g>
+          <g id="home"><circle r="13" fill="#bbf3dc" stroke="#123e3c" stroke-width="2.3"/></g>
+          <g id="focus">
+            <circle r="13" fill="none" stroke="#123e3c" stroke-width="6" opacity=".75"/>
+            <circle r="13" fill="none" stroke="#fff" stroke-width="3.5"/>
+            <circle r="4" fill="#fff" stroke="#123e3c" stroke-width="1.5"/>
+          </g>
+          <path id="grid" d="M77.33 0V232M154.67 0V232M0 77.33H232M0 154.67H232" fill="none" stroke="#e9fff5" stroke-dasharray="4 5" opacity=".6"/>
+          <marker id="tip" markerWidth="5.5" markerHeight="5.5" refX="4" refY="2.75" orient="auto">
+            <path d="M0 0 5.5 2.75 0 5.5 1 2.75Z" fill="#d4f3a3"/>
+          </marker>
+          <pattern id="floorDots" x="0" y="0" width="15" height="15" patternUnits="userSpaceOnUse">
+            <circle r="1" cx="7" cy="7" fill="#cffbe4" opacity=".13"/>
+          </pattern>
+          <g id="ballShape">
+            <circle r="10" fill="#f9fff3" stroke="#123e3c" stroke-width="1.7"/>
+            <g stroke="#307564" stroke-width="1.1" fill="none">
+              <path id="seam" d="M0 0Q-1-6 4-9M-4.8-1.6Q-4-7 0-9.7"/>
+              <use href="#seam" transform="rotate(120)"/><use href="#seam" transform="rotate(240)"/>
+            </g>
+          </g>
+        </defs>
+        <g transform="rotate(-8 280 172)">
+          <rect x="48" y="56" width="464" height="232" rx=".5" fill="url(#floor)" stroke="#acd9ca" stroke-width="2"/>
+          <rect x="48" y="56" width="464" height="232" fill="url(#floorDots)"/>
+          <path d="M203 56H357V288H203Z" fill="#7fc5a7" fill-opacity=".16" stroke="#b5e1cf" stroke-width="1.5"/>
+          <g class="receive-map">
+            <image class="heat" x="48" y="56" width="232" height="232"/>
+            <g class="detail"><use href="#grid" x="48" y="56"/><g class="spots"/></g>
+            <use class="target" href="#focus" x="108" y="173"/>
+          </g>
+          <g class="hit-map">
+            <image class="heat" x="280" y="56" width="232" height="232"/>
+            <g class="detail"><use href="#grid" x="280" y="56"/><g class="spots"/></g>
+            <use class="target" href="#focus" x="476" y="235"/>
+          </g>
+          <rect x="48" y="56" width="464" height="232" fill="none" stroke="#c4ecdf" stroke-width="2"/>
+          <path d="M203 35V51M357 35V51M203 293V309M357 293V309" stroke="#aad8c5" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <path d="M280 38V306" stroke="#f1fff8" stroke-width="4"/>
+          <g fill="#f1fff8"><circle cx="280" cy="38" r="4.5"/><circle cx="280" cy="306" r="4.5"/></g>
+          <g class="opponents">
+            <use href="#visitor" x="314" y="88"/><use href="#visitor" x="311" y="166"/>
+            <use href="#visitor" x="313" y="232"/><use href="#visitor" x="426" y="98"/>
+            <use href="#visitor" x="407" y="250"/><use href="#visitor" x="533" y="233"/>
+          </g>
+          <g class="route" marker-end="url(#tip)">
+            <path d="M519 227Q356 115 132 167" stroke-dasharray="4 7" opacity=".84"/>
+            <path d="M125 185Q183 220 237 177"/>
+            <path d="M254 142Q267 115 241 94"/>
+            <path d="M257 83Q365 117 461 220" stroke-dasharray="4 6"/>
+          </g>
+          <g class="receivers">
+            <use href="#home" x="110" y="100"/><use href="#home" x="147" y="249"/>
+            <use href="#home" x="225" y="258"/><use href="#home" x="254" y="162"/>
+            <use href="#home" x="238" y="73"/>
+            <circle cx="108" cy="173" r="21" fill="none" stroke="#d4f3a3" stroke-width="2"/>
+            <circle cx="108" cy="173" r="13" fill="#d4f3a3" stroke="#123e3c" stroke-width="2.3"/>
+          </g>
+          <g id="landing" transform="translate(476 235)">
+            <circle r="22" fill="#d4f3a3" opacity=".19"/>
+            <circle r="15" fill="none" stroke="#e8ffbb" stroke-width="2"/>
+            <circle r="6" fill="#e8ffbb"/>
+          </g>
+          <g id="ball" opacity="0"><use href="#ballShape"/></g>
+        </g>
+      </svg>
+      <figcaption class="caption">
+        <div class="stats">
+          <div class="stat"><span class="stat-name">Receive</span><b>Perfect</b></div>
+          <div class="stat"><span class="stat-name">Set</span><b>Outside</b></div>
+          <div class="stat"><span class="stat-name">Attack</span><b>Kill</b></div>
+        </div>
+        <div class="analysis" hidden>
+          <p class="insight"><strong></strong> <span></span></p>
+          <div class="key">
+            <span class="scale">Fewer <i aria-hidden="true"></i> More</span>
+            <span class="ring">This rally</span>
+          </div>
+        </div>
+        <span class="sr-only" role="status" id="summary"></span>
+      </figcaption>
+    </figure>
+  </main>
+  <footer>
+    <span>© <span id="year">2026</span> VCap</span>
+    <svg width="25" height="25" viewBox="-12 -12 24 24" stroke="currentColor" stroke-width="1.35" fill="none" aria-hidden="true">
+      <circle r="10.5"/><path id="panel" d="M0 0Q-1-7 4-9.7M-5-2Q-4-7 .1-10.5"/>
+      <use href="#panel" transform="rotate(120)"/><use href="#panel" transform="rotate(240)"/>
+    </svg>
+  </footer>
+  <script>
+    (() => {
+      'use strict';
+      const $ = s => document.querySelector(s);
+      const $$ = s => [...document.querySelectorAll(s)];
+      $('#year').textContent = new Date().getFullYear();
+      const figure = $('#rally');
+      const court = $('.court');
+      const rallyText = court.getAttribute('aria-label');
+      const button = $('.play');
+      const label = $('.play span');
+      const icon = $('#symbol');
+      const playIcon = icon.getAttribute('d');
+      const tabs = $$('.views button');
+      const paths = $$('.route path');
+      const stats = $$('.stat');
+      const results = stats.map(stat => stat.querySelector('b').textContent);
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const ball = $('#ball');
+      const points = $('#points');
+      const landing = $('#landing');
+      const summary = $('#summary');
+
+      // Sample set, in court coordinates. The last location in each list is this rally.
+      const maps = {
+        receive: {
+          left: 48,
+          title: 'Serve-receive heatmap on the left court.',
+          note: 'serves were received in middle back.',
+          inZone: ([x,y]) => x < 203 && y >= 56 + 232/3 && y < 56 + 464/3,
+          events: [
+            [79,89], [135,110], [152,89], [173,99], [126,239], [91,258], [165,248],
+            [78,150], [124,145], [99,150], [150,147], [85,180], [125,192],
+            [96,199], [149,199], [178,183], [132,169], [108,173]
+          ]
+        },
+        hit: {
+          left: 280,
+          title: 'Hitting heatmap on the right court.',
+          note: 'attacks landed deep cross-court.',
+          inZone: ([x,y]) => x >= 512 - 232/3 && y >= 56 + 464/3,
+          events: [
+            [309,145], [368,145], [414,128], [390,172], [340,196], [457,98], [430,82],
+            [403,91], [470,76], [430,111], [391,211], [420,226], [409,243], [466,191],
+            [444,218], [462,257], [486,265], [500,238], [440,258], [451,239],
+            [465,212], [491,215], [476,235]
+          ]
+        }
+      };
+
+      // Use the same density scale for both maps. Distances are in SVG court units.
+      const palette = [[34,193,178,0], [34,193,178,205], [131,234,154,236],
+                       [248,237,119,245], [255,160,75,255], [255,88,70,255]];
+      function drawMap(mode, map) {
+        const layer = $('.' + mode + '-map');
+        const canvas = document.createElement('canvas');
+        const size = canvas.width = canvas.height = 174;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const img = ctx.createImageData(size, size);
+        const field = new Float32Array(size * size);
+        const unit = 232 / size;
+        const radius = 23;
+        for (const [x, y] of map.events) {
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', x);
+          dot.setAttribute('cy', y);
+          dot.setAttribute('r', 3.8);
+          dot.setAttribute('fill', '#fff');
+          dot.setAttribute('stroke', '#103e3c');
+          dot.setAttribute('stroke-width', 1.4);
+          layer.querySelector('.spots').appendChild(dot);
+          for (let j = 0; j < size; j++) {
+            const dy = (j + .5) * unit + 56 - y;
+            if (Math.abs(dy) > radius * 3.5) continue;
+            for (let i = 0; i < size; i++) {
+              const dx = (i + .5) * unit + map.left - x;
+              field[j * size + i] += Math.exp(-(dx*dx + dy*dy) / (2 * radius * radius));
+            }
+          }
+        }
+        field.forEach((density, index) => {
+          const value = Math.min(density * 1.04, palette.length - 1);
+          const n = Math.min(Math.floor(value), palette.length - 2);
+          for (let c = 0; c < 4; c++) {
+            img.data[index * 4 + c] = palette[n][c] + (value - n) * (palette[n+1][c] - palette[n][c]);
+          }
+        });
+        ctx.putImageData(img, 0, 0);
+        layer.querySelector('image').setAttribute('href', canvas.toDataURL());
+      }
+      for (const [mode, map] of Object.entries(maps)) {
+        map.count = map.events.filter(map.inZone).length + ' of ' + map.events.length;
+        drawMap(mode, map);
+      }
+
+      function show(mode) {
+        const map = maps[mode];
+        figure.dataset.view = mode;
+        tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode)));
+        $('.stats').hidden = Boolean(map);
+        $('.analysis').hidden = !map;
+        if (map) {
+          $('.insight strong').textContent = map.count;
+          $('.insight span').textContent = map.note;
+          const detail = map.title + ' ' + map.count + ' ' + map.note;
+          court.setAttribute('aria-label', detail + ' The ring marks this rally.');
+          summary.textContent = detail;
+        } else {
+          court.setAttribute('aria-label', rallyText);
+          summary.textContent = figure.hasAttribute('data-live') ? 'Sample rally in progress.' : rallyText + ' Score 21 to 18.';
+        }
+      }
+
+      // Let each team map stay visible long enough to read, with no moving ball in reduced motion.
+      const timeline = [
+        { path: 0, ms: 1220 },
+        { map: 'receive', ms: 2250 },
+        { path: 1, ms: 950 },
+        { path: 2, ms: 840 },
+        { path: 3, ms: 850 },
+        { map: 'hit', ms: 2350 }
+      ];
+      let frame = 0;
+      function finish(mode = 'rally') {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        figure.removeAttribute('data-live');
+        ball.style.opacity = 0;
+        landing.style.removeProperty('opacity');
+        points.textContent = '21';
+        paths.forEach(path => path.style.removeProperty('opacity'));
+        stats.forEach((stat, i) => {
+          stat.classList.remove('current', 'pending');
+          stat.querySelector('b').textContent = results[i];
+        });
+        label.textContent = 'Replay sample rally';
+        icon.setAttribute('d', playIcon);
+        show(mode);
+      }
+
+      function start() {
+        figure.setAttribute('data-live', '');
+        const bounds = figure.getBoundingClientRect();
+        if (bounds.bottom > window.innerHeight || bounds.top < 0) {
+          figure.scrollIntoView({ block: 'nearest', behavior: motion.matches ? 'instant' : 'smooth' });
+        }
+        points.textContent = '20';
+        landing.style.opacity = 0;
+        label.textContent = 'Show final score';
+        icon.setAttribute('d', 'M4 4h12v12H4Z');
+        let part = -1;
+        let began = 0;
+        let length = 0;
+        function tick(time) {
+          if (part === -1 || time - began >= timeline[part].ms) {
+            part++;
+            if (part >= timeline.length) return finish();
+            began = time;
+            const step = timeline[part];
+            if (step.map) {
+              ball.style.opacity = 0;
+              if (step.map === 'hit') points.textContent = '21';
+              show(step.map);
+            } else {
+              if (figure.dataset.view !== 'rally' || part === 0) show('rally');
+              length = paths[step.path].getTotalLength();
+              paths.forEach((path, i) => path.style.opacity = i === step.path ? 1 : i < step.path ? .56 : .08);
+              stats.forEach((stat, i) => {
+                const pending = i >= step.path;
+                stat.classList.toggle('current', i === step.path - 1);
+                stat.classList.toggle('pending', pending);
+                stat.querySelector('b').textContent = pending ? '—' : results[i];
+              });
+            }
+          }
+          const step = timeline[part];
+          if (!step.map) {
+            ball.style.opacity = motion.matches ? 0 : 1;
+            if (!motion.matches) {
+              const t = Math.min(1, (time - began) / (step.ms - 100));
+              const pos = paths[step.path].getPointAtLength(length * t);
+              ball.setAttribute('transform', 'translate(' + pos.x + ' ' + pos.y + ') rotate(' + (time-began) * .25 + ')');
+            }
+          }
+          frame = requestAnimationFrame(tick);
+        }
+        frame = requestAnimationFrame(tick);
+      }
+      tabs.forEach(tab => tab.addEventListener('click', () => {
+        if (frame) finish(tab.dataset.mode);
+        else show(tab.dataset.mode);
+      }));
+      button.addEventListener('click', () => frame ? finish() : start());
+      $('.views').hidden = false;
+      button.hidden = false;
+    })();
+  </script>
+</body>
+</html>
